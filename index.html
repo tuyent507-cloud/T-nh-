@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#123b72">
+  <meta name="description" content="Máy tính thông minh tiếng Việt: tính toán, nhập phép tính bằng giọng nói, đọc kết quả, tính đơn hàng và lưu lịch sử.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Máy tính thông minh</title>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">∑</div><div><strong>Máy tính thông minh</strong><small>Máy tính · Giọng nói · Đơn hàng</small></div></div>
+  <div class="header-actions"><button id="installBtn" class="install-btn" type="button" hidden>＋ Cài app</button><button class="icon-btn" id="settingsOpen" aria-label="Cài đặt" title="Cài đặt">⚙</button></div>
+</header>
+<main class="shell">
+  <nav class="tabs" aria-label="Chế độ tính toán">
+    <button class="tab active" data-tab="calculator">Máy tính</button>
+    <button class="tab" data-tab="orders">Đơn hàng</button>
+    <button class="tab" data-tab="history">Lịch sử</button>
+  </nav>
+
+  <section id="calculator" class="panel active">
+    <div class="display-card" aria-live="polite">
+      <div class="display-caption">PHÉP TÍNH</div>
+      <div id="expression" class="expression" aria-label="Biểu thức hiện tại">0</div>
+      <div class="preview-line"><span>KẾT QUẢ DỰ KIẾN</span><span id="previewState">Đang chờ phép tính</span></div>
+      <output id="result" class="result">0</output>
+      <div id="exactResult" class="exact-result"></div>
+      <div class="result-actions">
+        <button id="copyResult" class="secondary-btn" type="button">Sao chép</button>
+        <button id="speakResult" class="secondary-btn" type="button">🔊 Đọc kết quả</button>
+      </div>
+    </div>
+
+    <div class="voice-card">
+      <button id="micBtn" class="mic-btn" type="button" aria-label="Bắt đầu hoặc dừng nhập giọng nói">🎙</button>
+      <div class="voice-copy"><strong>Nhập phép tính bằng giọng nói</strong><p id="voiceStatus">Ví dụ: “ba tỷ chia một nghìn bảy trăm sáu mươi bảy”. Nói “bằng” để chốt và đọc kết quả.</p></div>
+      <button id="voiceClear" class="voice-clear" type="button" title="Xóa nội dung đã nghe">Xóa</button>
+    </div>
+
+    <div class="keypad" id="keypad" aria-label="Bàn phím máy tính">
+      <button class="danger" data-action="ac">AC</button><button data-action="back" aria-label="Xóa một ký tự">⌫</button><button data-value="%">%</button><button class="operator" data-value="÷">÷</button>
+      <button data-value="7">7</button><button data-value="8">8</button><button data-value="9">9</button><button class="operator" data-value="×">×</button>
+      <button data-value="4">4</button><button data-value="5">5</button><button data-value="6">6</button><button class="operator" data-value="−">−</button>
+      <button data-value="1">1</button><button data-value="2">2</button><button data-value="3">3</button><button class="operator" data-value="+">+</button>
+      <button data-value="(">(</button><button data-value="0">0</button><button data-value=",">,</button><button data-action="equals" class="equal">=</button>
+      <button data-value=")" class="span-2">)</button><button data-action="sign" class="span-2">±</button>
+    </div>
+    <p class="hint">Kết quả dự kiến tự cập nhật khi nhập. Bấm “=” hoặc nói “bằng” để chốt phép tính. Bàn phím này không bật bàn phím ảo của điện thoại.</p>
+  </section>
+
+  <section id="orders" class="panel">
+    <div class="section-heading"><div><h2>Tính nhiều dòng / đơn hàng</h2><p>Mỗi dòng là một phép tính; có thể thêm tên mã hàng trước dấu hai chấm.</p></div></div>
+    <div class="order-card">
+      <label for="orderLines">Danh sách phép tính</label>
+      <textarea id="orderLines" rows="7" spellcheck="false" placeholder="Sắt hộp: 125000 × 3&#10;Thép tấm: 85000 × 12&#10;Phụ kiện: 1697792,87"></textarea>
+      <div class="button-row"><button id="calcOrder" class="primary-btn" type="button">Tính đơn hàng</button><button id="clearOrder" class="secondary-btn" type="button">Xóa danh sách</button></div>
+    </div>
+    <div id="orderOutput" class="order-output"><p class="muted">Kết quả từng dòng và tổng đơn sẽ hiển thị ở đây.</p></div>
+    <p class="hint">Cài đặt cho phép chọn giữ chính xác từng dòng rồi làm tròn tổng cuối, hoặc làm tròn từng dòng trước khi cộng.</p>
+  </section>
+
+  <section id="history" class="panel">
+    <div class="section-heading"><div><h2>Lịch sử tính toán</h2><p>Lưu trên thiết bị này, tối đa 100 phép tính.</p></div><button id="clearHistory" class="text-btn" type="button">Xóa lịch sử</button></div>
+    <div id="historyList" class="history-list"><p class="muted">Chưa có phép tính nào.</p></div>
+  </section>
+</main>
+
+<dialog id="settingsDialog">
+  <form method="dialog" class="settings" id="settingsForm">
+    <div class="dialog-head"><div><h2>Cài đặt</h2><p>Thay đổi được lưu tự động trên điện thoại.</p></div><button class="icon-btn" value="close" aria-label="Đóng">✕</button></div>
+    <label for="roundDigits">Làm tròn đến</label>
+    <select id="roundDigits"><option value="0">Số nguyên (0 chữ số)</option><option value="1">1 chữ số thập phân</option><option value="2">2 chữ số thập phân</option><option value="3">3 chữ số thập phân</option><option value="4">4 chữ số thập phân</option><option value="6">6 chữ số thập phân</option><option value="full">Không làm tròn theo cài đặt (hiển thị tối đa 12 số thập phân)</option></select>
+    <label for="roundMode">Phương pháp làm tròn</label>
+    <select id="roundMode"><option value="normal">Thông thường (0,5 làm tròn xa số 0)</option><option value="up">Luôn làm tròn lên</option><option value="down">Luôn làm tròn xuống</option></select>
+    <label for="orderRounding">Cách làm tròn đơn hàng</label>
+    <select id="orderRounding"><option value="final">Giữ chính xác từng dòng, làm tròn tổng cuối</option><option value="each">Làm tròn từng dòng rồi cộng tổng</option></select>
+    <label for="voiceGender">Ưu tiên giọng đọc</label>
+    <select id="voiceGender"><option value="female">Ưu tiên giọng nữ</option><option value="male">Ưu tiên giọng nam</option><option value="system">Giọng mặc định của thiết bị</option></select>
+    <label for="voiceName">Giọng tiếng Việt trên thiết bị</label>
+    <select id="voiceName"><option value="auto">Tự chọn theo ưu tiên ở trên</option></select>
+    <div class="button-row voice-test-row"><button id="testVoice" type="button" class="secondary-btn">Nghe thử giọng</button><span id="voiceAvailability" class="muted">Đang kiểm tra giọng đọc…</span></div>
+    <label class="check-row"><input id="showExact" type="checkbox"> Hiển thị kết quả chính xác chưa làm tròn</label>
+    <label class="check-row"><input id="groupThousands" type="checkbox"> Hiển thị dấu phân cách hàng nghìn</label>
+    <label class="check-row"><input id="autoRead" type="checkbox"> Tự đọc kết quả khi bấm = hoặc nói “bằng”</label>
+    <div class="settings-note">Nhận dạng giọng nói tiếng Việt cần trình duyệt hỗ trợ Speech Recognition và thường cần kết nối Internet. Giọng đọc phụ thuộc các giọng tiếng Việt đã cài trên Android. Nếu không có giọng nam/nữ phù hợp, ứng dụng sẽ dùng giọng tiếng Việt khả dụng và báo rõ.</div>
+    <div class="button-row settings-actions"><button type="button" id="resetSettings" class="secondary-btn">Khôi phục mặc định</button><button class="primary-btn" value="close">Lưu và đóng</button></div>
+  </form>
+</dialog>
+<dialog id="installDialog">
+  <div class="install-help"><div class="dialog-head"><div><h2>Cài Máy tính thông minh</h2><p>Cài ứng dụng để có biểu tượng riêng, mở toàn màn hình và dùng ngoại tuyến với các tệp đã lưu.</p></div><button id="closeInstallHelp" class="icon-btn" type="button" aria-label="Đóng">✕</button></div>
+    <ol><li>Mở trang này bằng <b>Google Chrome</b> và bảo đảm địa chỉ bắt đầu bằng <b>https://</b>.</li><li>Nếu Chrome hiện nút <b>Cài đặt ứng dụng</b>, chọn nút đó và xác nhận.</li><li>Nếu chưa hiện nút, mở menu <b>⋮</b> của Chrome và tìm mục <b>Cài đặt ứng dụng / Install app</b>.</li></ol>
+    <p class="install-warning">Nếu Chrome chỉ hiện mục “Thêm lối tắt vào màn hình chính” hoặc tạo biểu tượng Chrome, đừng chọn mục đó. Điều đó có nghĩa Chrome chưa nhận trang là PWA có thể cài; hãy kiểm tra lại việc đưa manifest, biểu tượng và Service Worker lên đúng thư mục gốc GitHub Pages.</p>
+    <button id="installHelpOk" class="primary-btn" type="button">Đã hiểu</button>
+  </div>
+</dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="./app.js"></script>
+</body>
+</html>
